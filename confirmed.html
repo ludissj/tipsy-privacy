@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tipsy</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; background: #000 radial-gradient(ellipse 80% 40% at 50% 0, rgba(183,156,255,0.28), transparent); color: #F5F5F7; font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; }
+  main { width: 100%; max-width: 480px; margin: 0 auto; padding: 48px 24px; }
+  .wordmark { font-size: 48px; font-weight: 900; letter-spacing: -1px; margin: 0; }
+  .band { height: 6px; border-radius: 3px; margin: 8px 0 32px; background: repeating-linear-gradient(90deg, #B79CFF 0 3px, #9C82E6 3px 4px); }
+  h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; }
+  p { color: #98989F; margin: 0 0 24px; }
+  a.button { display: block; text-align: center; padding: 14px; border-radius: 12px; background: #B79CFF; color: #000; font-weight: 600; text-decoration: none; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <p class="wordmark">tipsy</p>
+  <div class="band"></div>
+  <h1 id="title"></h1>
+  <p id="text"></p>
+  <a id="open" class="button hidden" href="tipsy://auth-callback"></a>
+</main>
+<script>
+  // Supabase sends people here after they tap "confirm email".
+  // The login details sit in the URL (#access_token=... or ?code=...);
+  // on a phone we hand them to the app, which logs the user in.
+  var de = (navigator.language || '').toLowerCase().indexOf('de') === 0;
+  var copy = de ? {
+    ok: 'E-Mail bestätigt.',
+    okText: 'Du kannst jetzt in Tipsy loslegen.',
+    bad: 'Der Link geht nicht mehr.',
+    badText: 'Öffne Tipsy und log dich ein, oder lass dir eine neue Mail schicken.',
+    open: 'Tipsy öffnen'
+  } : {
+    ok: 'Email confirmed.',
+    okText: 'You can start using Tipsy now.',
+    bad: 'This link doesn’t work anymore.',
+    badText: 'Open Tipsy and log in, or ask for a new email.',
+    open: 'Open Tipsy'
+  };
+  document.documentElement.lang = de ? 'de' : 'en';
+
+  var params = location.search + location.hash;
+  var failed = /error/.test(params);
+  document.getElementById('title').textContent = failed ? copy.bad : copy.ok;
+  document.getElementById('text').textContent = failed ? copy.badText : copy.okText;
+
+  var isPhone = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  if (isPhone && !failed) {
+    var appUrl = 'tipsy://auth-callback' + params;
+    var button = document.getElementById('open');
+    button.href = appUrl;
+    button.textContent = copy.open;
+    button.classList.remove('hidden');
+    location.href = appUrl;
+  }
+</script>
+</body>
+</html>
